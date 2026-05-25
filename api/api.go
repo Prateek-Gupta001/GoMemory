@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/Prateek-Gupta001/GoMemory/memory"
-	"github.com/Prateek-Gupta001/GoMemory/storage"
 	"github.com/Prateek-Gupta001/GoMemory/telemetry"
 	"github.com/Prateek-Gupta001/GoMemory/types"
 	"github.com/google/uuid"
@@ -25,14 +24,12 @@ import (
 
 type MemoryServer struct {
 	listenAddr string
-	store      storage.Storage
 	memory     memory.Memory
 }
 
-func NewMemoryServer(listenAddr string, store storage.Storage, memory memory.Memory) *MemoryServer {
+func NewMemoryServer(listenAddr string, memory memory.Memory) *MemoryServer {
 	return &MemoryServer{
 		listenAddr: listenAddr,
-		store:      store,
 		memory:     memory,
 	}
 }
@@ -201,7 +198,6 @@ func (m *MemoryServer) InsertIntoMemory(w http.ResponseWriter, r *http.Request) 
 			Message: "Failed to queue memory insertion.",
 		}
 	}
-	m.store.InsertMemoryRequest(req, reqId) //Sumbit this one as well ..... //TODO: Implement the storage stuff.
 	writeJSON(w, http.StatusOK, MemoryInsertionResponse{
 		ReqId: reqId,
 		Msg:   "Memory Insertion Job has been queued for insertion!",
@@ -267,6 +263,7 @@ func (m *MemoryServer) GetMemory(w http.ResponseWriter, r *http.Request) *APIErr
 			Status:  http.StatusBadRequest,
 		}
 	}
+
 	core := true
 	if req.Core != nil {
 		core = *req.Core

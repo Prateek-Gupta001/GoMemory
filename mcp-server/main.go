@@ -82,7 +82,6 @@ func main() {
 		Version: "1.0.0",
 	}, nil)
 
-	// Add get_forecast tool
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_memory",
 		Description: "Get memory about the user",

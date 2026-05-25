@@ -14,7 +14,6 @@ import (
 	logger "github.com/Prateek-Gupta001/GoMemory/log"
 	"github.com/Prateek-Gupta001/GoMemory/memory"
 	"github.com/Prateek-Gupta001/GoMemory/redis"
-	"github.com/Prateek-Gupta001/GoMemory/storage"
 	"github.com/Prateek-Gupta001/GoMemory/vectordb"
 	"github.com/joho/godotenv"
 	"github.com/nats-io/nats.go"
@@ -56,10 +55,7 @@ func main() {
 	if err != nil {
 		slog.Error("got this error while trying to load a dotenv file", "error", err)
 	}
-	store, err := storage.NewPostgresStore()
-	if err != nil {
-		panic(err)
-	}
+
 	vectordb, err := vectordb.NewQdrantMemoryDB()
 	if err != nil {
 		slog.Error("Got this error while trying to intialise the vector db", "err", err)
@@ -109,7 +105,7 @@ func main() {
 	if err != nil {
 		slog.Error("Got this error while trying to intialise the new Qdrant Memory DB", "error", err)
 	}
-	server := api.NewMemoryServer(":9000", store, memory)
+	server := api.NewMemoryServer(":9001", memory)
 	if err := server.Run(ctx, stop); err != nil {
 		slog.Error("Got this error while running the server!", "error", err)
 		panic(err)
