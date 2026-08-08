@@ -6,7 +6,7 @@
 
 **A high-performance, open-source memory layer for AI agents.**
 
-*Sub-100ms retrieval. Dual memory architecture. Built to outrun the status quo.*
+*Sub-100ms (Sub-60 on a proper GPU) retrieval. Dual memory architecture. Built to outrun the status quo.*
 
 <br/>
 
@@ -37,7 +37,7 @@ It uses a **dual memory architecture** — a persistent *core memory profile* an
 
 ## Core Features
 
-- **⚡ Sub-100ms Retrieval** — The read path is a lightweight Hybrid RAG search over pre-curated memories.
+- **⚡ Sub-100ms Retrieval** — The read path is a lightweight Hybrid RAG search over pre-curated memories. On a good enough GPU (we tested on RTX 4050) we can get sub-60 even sub-50 ms speeds)
 - **🧠 Dual Memory Architecture** — Every user has a *core memory* (stable facts) and a *running memory* (evolving context). Both are built and pruned on every insert.
 - **🔄 Continual Memory Updation Protocol** — Contradictory memories are automatically detected and replaced. The LLM reasons over new + existing memories and emits a structured JSON action plan (`INSERT` / `DELETE`).
 - **📬 NATS JetStream Backed Ingestion** — Memory jobs are durable. Server restarts don't lose pending jobs — they're replayed from the stream.
