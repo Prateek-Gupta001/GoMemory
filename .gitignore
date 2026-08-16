@@ -2,3 +2,5 @@
 qdrant_storage_memory/
 python-service/venv
 python-service/__pycache__
+python-service
+Python_Embedding_Microservice
