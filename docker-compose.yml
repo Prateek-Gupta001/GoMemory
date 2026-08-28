@@ -15,21 +15,8 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
     ports:
-      - "6336:6334" # gRPC port
-      - "6335:6333" # HTTP port
-
-  # PostgreSQL
-  postgres:
-    image: postgres:latest
-    container_name: Go_Memory_Postgres
-    ports:
-      - "5433:5432"
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_DB: memory
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-    volumes:
-      - pg_data:/var/lib/postgresql/data
+      - "6334:6334" # gRPC port
+      - "6333:6333" # HTTP port
 
   # Python Embedding Microservice
   embedding:

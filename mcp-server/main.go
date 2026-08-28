@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"os"
 	"time"
 
 	"net/http"
@@ -15,9 +16,12 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const (
-	GoMemoryServer = " http://localhost:9000"
-)
+func gomemoryURL() string {
+	if url := os.Getenv("GOMEMORY_URL"); url != "" {
+		return url
+	}
+	return "http://localhost:9000"
+}
 
 type GetMemoryReq struct {
 	UserId    string `json:"userId" jsonschema:"userId of the user"`
@@ -31,7 +35,7 @@ func GetMemory(ctx context.Context, reqs *mcp.CallToolRequest, input GetMemoryRe
 ) {
 	// ... call your GoMemory REST API here ...
 
-	url := "http://localhost:9000/get_memory"
+	url := gomemoryURL() + "/get_memory"
 	method := "POST"
 
 	body, err := json.Marshal(input)

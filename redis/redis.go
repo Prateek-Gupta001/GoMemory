@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"os"
 	"time"
 
 	"github.com/Prateek-Gupta001/GoMemory/types"
@@ -30,8 +31,12 @@ type RedisOperationalStore struct {
 var Tracer = otel.Tracer("Go_Memory")
 
 func NewRedisOperationalStore() *RedisOperationalStore {
+	redisAddr := os.Getenv("REDIS_ADDR")
+	if redisAddr == "" {
+		redisAddr = "127.0.0.1:6379" // Default for local running
+	}
 	rdb := redis.NewClient(&redis.Options{
-		Addr:     "localhost:6379",
+		Addr:     redisAddr,
 		Password: "", // no password
 		DB:       0,  // use default DB
 		Protocol: 2,

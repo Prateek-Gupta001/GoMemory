@@ -24,8 +24,8 @@ type QdrantMemoryDB struct {
 
 func NewQdrantMemoryDB() (*QdrantMemoryDB, error) {
 	client, err := qdrant.NewClient(&qdrant.Config{
-		Host: "localhost",
-		Port: 6336,
+		Host: "127.0.0.1",
+		Port: 6334,
 	})
 	if err != nil {
 		slog.Error("Got this error while trying to intialise the qdrant memory db!", "error", err)

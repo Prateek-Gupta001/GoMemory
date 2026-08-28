@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"github.com/Prateek-Gupta001/GoMemory/api"
 	"github.com/Prateek-Gupta001/GoMemory/embed"
@@ -66,11 +67,34 @@ func main() {
 		slog.Error("Got this error while trying to generate a new geminiLLM client", "error", err)
 		os.Exit(1)
 	}
-	embedClient, err := embed.NewEmbeddingClient("localhost:50051")
-	if err != nil {
-		slog.Info("Got this error while creating a new embedding client!")
+	embeddingURL := os.Getenv("EMBEDDING_SERVICE_URL")
+	if embeddingURL == "" {
+		embeddingURL = "localhost:50051"
 	}
-	nc, err := nats.Connect(nats.DefaultURL)
+	var embedClient *embed.EmbeddingClient // NOTE: Adjust pointer type if your package exports it differently
+	var embedErr error
+
+	// The embedding service takes ~90 seconds to download ONNX weights on first boot.
+	// Retrying up to 36 times with a 5-second interval (3 minutes total).
+	for i := 0; i < 36; i++ {
+		embedClient, embedErr = embed.NewEmbeddingClient(embeddingURL)
+		if embedErr == nil {
+			slog.Info("Successfully connected to the Embedding Microservice.")
+			break
+		}
+		slog.Warn("Embedding service not ready (likely downloading weights), retrying in 5 seconds...", "attempt", i+1)
+		time.Sleep(5 * time.Second)
+	}
+
+	if embedErr != nil {
+		slog.Error("Failed to connect to Embedding Microservice after 3 minutes", "error", embedErr)
+		panic(embedErr)
+	}
+	natsURL := os.Getenv("NATS_URL")
+	if natsURL == "" {
+		natsURL = nats.DefaultURL // falls back to nats://127.0.0.1:4222 natively
+	}
+	nc, err := nats.Connect(natsURL)
 	if err != nil {
 		slog.Error("can't connect to NATS", "error", err)
 		panic(err)
@@ -80,14 +104,24 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	_, err = js.AddStream(&nats.StreamConfig{
-		Name:     "MEMORY_SYSTEM",
-		Subjects: []string{"memory_work"},
-		// Storage:  nats.FileStorage,     //For production, uncomment this line! This will make our stuff persist in file and
-	}) //and allow us to not loose our memory jobs!
+	saveToFile := os.Getenv("JETSTREAM_SAVE_TO_FILE")
+	if saveToFile == "true" {
+		// Enable JetStream file saving logic
+		_, err = js.AddStream(&nats.StreamConfig{
+			Name:     "MEMORY_SYSTEM",
+			Subjects: []string{"memory_work"},
+			Storage:  nats.FileStorage, //For production This will make our stuff persist in file and
+		}) //and allow us to not lose our memory jobs in case of a server outage.
+	} else {
+		_, err = js.AddStream(&nats.StreamConfig{
+			Name:     "MEMORY_SYSTEM",
+			Subjects: []string{"memory_work"},
+		})
+	}
 	if err != nil {
 		panic(err)
 	}
+
 	// shutdown, err := telemetry.InitTracer("Go_Memory")
 	// if err != nil {
 	// 	slog.Error("failed to init tracer", "error", err)
@@ -105,7 +139,7 @@ func main() {
 	if err != nil {
 		slog.Error("Got this error while trying to intialise the new Qdrant Memory DB", "error", err)
 	}
-	server := api.NewMemoryServer(":9001", memory)
+	server := api.NewMemoryServer(":9000", memory)
 	if err := server.Run(ctx, stop); err != nil {
 		slog.Error("Got this error while running the server!", "error", err)
 		panic(err)

@@ -73,7 +73,6 @@ func newPropagator() propagation.TextMapPropagator {
 func newTracerProvider() (*trace.TracerProvider, error) {
 	traceExporter, err := otlptracehttp.New(context.Background(),
 		otlptracehttp.WithInsecure(), // Use HTTP, not HTTPS for local Jaeger
-		otlptracehttp.WithEndpoint("localhost:4318"),
 	)
 	if err != nil {
 		return nil, err

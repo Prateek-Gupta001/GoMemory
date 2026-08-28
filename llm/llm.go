@@ -94,8 +94,10 @@ func (llm *GeminiLLM) GenerateMemoryText(messages []types.Message, coreMemories 
 	dMap := DoubleMap{
 		UUIDtoInt: UUIDtoInt,
 		IntTOUUID: UIntTOUUID,
-	}
-
+	} //SDFKLJDSLKDFSJ-DSFKDSLJFDSKLJDSFL-jkljl -> 1
+	//SDdKLJDSLKDFSJ-DSFKDSLJFDSKLJDSFL-jkljl -> 2
+	//SDFKLJDSLKDFSJ-DSFKDSLJFDSKLJDSFL-jkljl -> 3
+	//SDFKLJDSLKDFSJ-DSFKDSLJFDSKLJDSFL-jkljl
 	for idx, m := range coreMemories {
 		//TODO: Add a check to ensure that these are actually core memories!
 		dMap.UUIDtoInt[m.Memory_Id] = strconv.Itoa(idx)
@@ -155,7 +157,6 @@ func (llm *GeminiLLM) GenerateMemoryText(messages []types.Message, coreMemories 
 		},
 		Required: []string{"action_type"},
 	}
-
 	responseSchema := &genai.Schema{
 		Type:  genai.TypeObject,
 		Title: "MemoryArchivistOutput",
@@ -379,7 +380,7 @@ func (llm *GeminiLLM) ExpandQuery(messages []types.Message, ctx context.Context)
 		backoff := time.Duration(1<<i) * time.Second
 		jitter := time.Duration(rand.Int63n(int64(backoff)/5*2) - int64(backoff)/5)
 		retryDuration := backoff + jitter
-		slog.Error("Got this error while generating memory text.. in the llm call. Retrying after some time", "error", err, "time", retryDuration)
+		slog.Error("Got this error while generating memory text.. in the llm call. Retrying after some time", "error", err, "time after which retry: ", retryDuration)
 
 		select {
 		case <-ctx.Done():
